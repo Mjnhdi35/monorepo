@@ -1,0 +1,37 @@
+{
+  "name": "@monorepo/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Shared ESLint flat configs (built on @nx/eslint-plugin) for every project in the monorepo.",
+  "type": "module",
+  "exports": {
+    ".": "./base.js",
+    "./base": "./base.js",
+    "./node": "./node.js",
+    "./nestjs": "./nestjs.js"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.0",
+    "@nx/eslint-plugin": "24.1.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.0.0",
+    "typescript-eslint": "^8.74.0"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0",
+    "typescript": "^6.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.0.0",
+    "typescript": "~6.0.3"
+  },
+  "nx": {
+    "name": "eslint-config",
+    "projectType": "library",
+    "tags": [
+      "type:config",
+      "scope:shared"
+    ]
+  }
+}

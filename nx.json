@@ -16,32 +16,59 @@
       "!{projectRoot}/**/*.e2e-spec.ts",
       "!{projectRoot}/test/**/*",
       "!{projectRoot}/vitest.config*.ts",
-      "!{projectRoot}/.oxlintrc.json",
-      "!{projectRoot}/.prettierrc"
+      "!{projectRoot}/eslint.config.mjs",
+      "!{projectRoot}/.prettierrc",
+      "!{projectRoot}/.eslintrc.json",
+      "!{projectRoot}/eslint.config.mjs"
     ],
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
-      "{workspaceRoot}/.yarnrc.yml"
+      "{workspaceRoot}/.yarnrc.yml",
+      "{workspaceRoot}/eslint.config.mjs"
     ]
   },
   "targetDefaults": {
     "build": {
       "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"],
-      "outputs": ["{projectRoot}/dist"]
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "production",
+        "^production"
+      ],
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
     },
     "test": {
       "cache": true,
-      "inputs": ["default", "^production"]
+      "inputs": [
+        "default",
+        "^production"
+      ]
     },
     "test:e2e": {
       "cache": true,
-      "inputs": ["default", "^production"]
+      "inputs": [
+        "default",
+        "^production"
+      ]
     },
     "lint": {
       "cache": true,
-      "inputs": ["default", "^production"]
+      "inputs": [
+        "default",
+        "^production"
+      ]
     }
-  }
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "targetName": "lint"
+      }
+    }
+  ]
 }
