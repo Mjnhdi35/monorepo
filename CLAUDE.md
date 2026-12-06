@@ -20,12 +20,20 @@ Run everything from the repo root through Nx, scoped to what you changed:
 - New lib: `libs/<name>/package.json` with `nx.name` and `nx.tags` (`type:app` | `type:lib` | `type:config`, plus `scope:*`),
   add it to the consumer as `"@monorepo/<name>": "workspace:*"`, then `yarn install`. Allowed dependencies between tags are in `libs/eslint-config/base.js`.
 
+## Definition of done
+
+- A change is done when `yarn nx affected -t lint test build` passes. Quote the command and its summary
+  output as evidence; don't just say "tests pass".
+- Behaviour changes come with a focused test. For a bug, write a failing test that reproduces it first, then fix it.
+- `.env*` files are secret and unreadable (denied in settings). Document new variables in `.env.example` instead.
+
 ## Token hygiene
 
 - Never browse or Grep `node_modules` broadly. For a version use `yarn why <pkg>` or `yarn info <pkg> version`;
   open one specific `.d.ts` only when you really need an API signature.
 - Don't read generated files: `dist/`, `.nx/`, `coverage/`, `*.tsbuildinfo`, `yarn.lock` (reads are denied in `.claude/settings.json`).
-- Give Grep/Glob a narrow `path` (`apps/backend/src`, `libs/eslint-config`), not the repo root.
+- Search with the Grep/Glob tools and a narrow `path` (`apps/backend/src`, `libs/eslint-config`), not the repo root.
+  Don't use `grep -r` / `find` in Bash: they bypass the read denies and walk `node_modules`.
 - Pipe long command output through `tail` / `grep`; Nx output is plain text (`NX_TUI=false`, `FORCE_COLOR=0`).
 
 ## Worktrees
@@ -34,7 +42,7 @@ Run everything from the repo root through Nx, scoped to what you changed:
   when behind, `yarn install` when `node_modules` is missing (each worktree has its own).
 - Work only inside the session's own folder; don't `cd` into the main checkout or another worktree under `.claude/worktrees/`.
 - From a worktree session the main checkout's `.claude/` can't be edited: change `.claude/` on your branch and merge it.
-- New worktrees start from `origin/main`, so push `main` after merging or new sessions start stale.
+- New worktrees start from `origin/main`. After a PR merges, run `git pull --ff-only` on `main` in the main checkout.
 
 ## Git
 
@@ -46,7 +54,8 @@ blocks `git commit` on a branch that breaks them.
 - Name: `<type>/<kebab-slug>`, lowercase, short, describing the change.
   Examples: `feat/user-auth`, `fix/login-redirect`, `chore/nx-eslint-shared-configs`.
 - `type` is one of: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `build`, `ci`, `style`, `revert`.
-- Never commit directly on `main`.
+- Never commit directly on `main`. Changes reach `main` through a GitHub PR (one task = one branch = one PR),
+  merged with "Rebase and merge" so local and remote history stay identical.
 - Sessions start on a temporary `wip/<name>` branch (app setting). Before the first commit,
   rename it: `git branch -m <type>/<kebab-slug>`. Never push a `wip/` or `claude/` branch.
 - Before starting work in a worktree, make sure it is up to date with `main`

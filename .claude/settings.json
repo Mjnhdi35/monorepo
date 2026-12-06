@@ -10,7 +10,15 @@
     "FORCE_COLOR": "0"
   },
   "permissions": {
+    "ask": [
+      "Bash(git push *)"
+    ],
     "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/secrets/**)",
       "Read(./**/dist/**)",
       "Read(./.nx/**)",
       "Read(./**/coverage/**)",
