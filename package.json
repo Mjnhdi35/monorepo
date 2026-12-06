@@ -1,0 +1,17 @@
+{
+  "name": "@monorepo",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {},
+  "private": true,
+  "dependencies": {},
+  "devDependencies": {
+    "@nx/node": "24.1.1",
+    "@nx/workspace": "24.1.1",
+    "nx": "24.1.1",
+    "typescript": "~6.0.3"
+  },
+  "workspaces": [
+    "apps/*"
+  ]
+}
