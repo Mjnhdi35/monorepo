@@ -55,7 +55,7 @@ blocks `git commit` on a branch that breaks them.
   Examples: `feat/user-auth`, `fix/login-redirect`, `chore/nx-eslint-shared-configs`.
 - `type` is one of: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `build`, `ci`, `style`, `revert`.
 - Never commit directly on `main`. Changes reach `main` through a GitHub PR (one task = one branch = one PR),
-  merged with "Rebase and merge" so local and remote history stay identical.
+  merged with "Squash and merge" (one commit per PR). Local `main` never gets its own commits, so it only fast-forwards.
 - Sessions start on a temporary `wip/<name>` branch (app setting). Before the first commit,
   rename it: `git branch -m <type>/<kebab-slug>`. Never push a `wip/` or `claude/` branch.
 - Before starting work in a worktree, make sure it is up to date with `main`
