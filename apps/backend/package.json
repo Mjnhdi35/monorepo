@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "@monorepo/backend",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -45,5 +45,14 @@
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
+  },
+  "nx": {
+    "name": "backend",
+    "projectType": "application",
+    "sourceRoot": "apps/backend/src",
+    "tags": [
+      "type:app",
+      "scope:backend"
+    ]
   }
 }
