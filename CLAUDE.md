@@ -12,7 +12,7 @@ No Nx Cloud: caching is local only (`neverConnectToCloud` in `nx.json`).
 Run everything from the repo root through Nx, scoped to what you changed:
 
 - One project: `yarn nx lint backend`, `yarn nx test backend`, `yarn nx build backend`, `yarn nx run backend:test:e2e`.
-- Several projects: `yarn nx affected -t lint test build` (base is `main`). Use `run-many` on all projects only when asked.
+- Several projects: `yarn nx affected -t lint test build` (base is `develop`). Use `run-many` on all projects only when asked.
 - Inspect instead of reading config files: `yarn nx show projects`, `yarn nx show project backend --json`.
   Targets come from each `package.json`'s scripts plus `@nx/eslint/plugin` (a `lint` target for any project with an `eslint.config.*`).
 - Call `eslint` / `tsc` / `vitest` directly only for a single file inside one project folder.
@@ -25,7 +25,7 @@ Run everything from the repo root through Nx, scoped to what you changed:
 - A change is done when `yarn format:check` and `yarn nx affected -t lint test build` pass. Quote the command and its summary
   output as evidence; don't just say "tests pass".
 - Behaviour changes come with a focused test. For a bug, write a failing test that reproduces it first, then fix it.
-- Prettier (root `.prettierrc`) formats files after every Edit/Write via a hook; run `yarn format` for other changes.
+- Run `yarn format` before finishing; CI fails on `yarn format:check`.
 - `.env*` files are secret and unreadable (denied in settings). New variables go in the app's Zod schema (`apps/backend/src/config/env.schema.ts`) and its `.env.example`; read config via `ConfigService`, not `process.env`.
 - `.env.example` holds no secrets but is caught by the Read deny: the user allows creating and editing it with Bash
   (`cat`, heredoc, `sed`), and creating `.env` from it with `cp .env.example .env`. Never print, `cat` or `grep` a real `.env`;
@@ -42,11 +42,11 @@ Run everything from the repo root through Nx, scoped to what you changed:
 
 ## Worktrees
 
-- A SessionStart hook prints the checkout, branch and warnings. Act on them first: sync with `main`
-  when behind, `yarn install` when `node_modules` is missing (each worktree has its own).
+- At the start, check `git status -sb` and `git log -1 origin/develop`: rebase onto `origin/develop` if behind,
+  and run `yarn install` if `node_modules` is missing (each worktree has its own).
 - Work only inside the session's own folder; don't `cd` into the main checkout or another worktree under `.claude/worktrees/`.
 - From a worktree session the main checkout's `.claude/` can't be edited: change `.claude/` on your branch and merge it.
-- New worktrees start from `origin/main`. After a PR merges, run `git pull --ff-only` on `main` in the main checkout.
+- The main checkout stays on `develop`. After a PR merges, run `git pull --ff-only` there.
 
 ## Git
 
@@ -65,12 +65,15 @@ blocks `git commit` on a branch that breaks them.
 - Name: `<type>/<kebab-slug>`, lowercase, short, describing the change.
   Examples: `feat/user-auth`, `fix/login-redirect`, `chore/nx-eslint-shared-configs`.
 - `type` is one of: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `build`, `ci`, `style`, `revert`.
-- Never commit directly on `main`. Changes reach `main` through a GitHub PR (one task = one branch = one PR),
-  merged with "Squash and merge" (one commit per PR). Local `main` never gets its own commits, so it only fast-forwards.
+- `develop` is the default branch and every PR targets it (one task = one branch = one PR), merged with
+  "Squash and merge" (the only method allowed). The PR branch is deleted on merge.
+- `main` is the released state. Nobody commits or opens PRs to it: when CI passes on a push to `develop`,
+  the `promote` job fast-forwards `main` to that commit. Never commit directly on `develop` or `main`;
+  GitHub rulesets block force pushes and deletion on both and require the `main` CI check.
 - Sessions start on a temporary `wip/<name>` branch (app setting). Before the first commit,
   rename it: `git branch -m <type>/<kebab-slug>`. Never push a `wip/` or `claude/` branch.
-- Before starting work in a worktree, make sure it is up to date with `main`
-  (`git merge --ff-only main` when it has no commits of its own).
+- Before starting work in a worktree, make sure it is up to date with `develop`
+  (`git merge --ff-only develop` when it has no commits of its own).
 
 ### Commits
 

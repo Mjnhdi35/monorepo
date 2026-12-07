@@ -2,7 +2,7 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "analytics": false,
   "neverConnectToCloud": true,
-  "defaultBase": "main",
+  "defaultBase": "develop",
   "workspaceLayout": {
     "appsDir": "apps",
     "libsDir": "libs"
