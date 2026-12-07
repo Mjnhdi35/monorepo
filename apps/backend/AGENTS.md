@@ -37,6 +37,7 @@ This project is the Nx project `backend` in a Yarn 4 workspace; don't use `npm` 
 - Unit tests: `yarn nx test backend` · e2e: `yarn nx run backend:test:e2e`
 - Build: `yarn nx build backend` (output in `dist/`, never edit or read it)
 - Dev server: `yarn nx run backend:start:dev`
+- Local MySQL (LTS, `compose.yaml`, reads `.env`): `yarn nx run backend:db:up` / `backend:db:down`. Every env var is required; copy `.env.example` to `.env`.
 - One spec file only: `cd apps/backend && yarn vitest run src/app.controller.spec.ts`
 
 `tsconfig.json` extends `@monorepo/typescript-config/nestjs.json`; change shared compiler options there, not here.

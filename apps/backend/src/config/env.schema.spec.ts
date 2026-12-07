@@ -1,18 +1,20 @@
 import { envSchema } from './env.schema.js';
 
 describe('envSchema', () => {
-  it('applies defaults', () => {
-    expect(envSchema.parse({})).toEqual({
-      NODE_ENV: 'development',
-      PORT: 3000,
+  it('parses a complete env and coerces PORT', () => {
+    expect(envSchema.parse({ NODE_ENV: 'test', PORT: '8080' })).toEqual({
+      NODE_ENV: 'test',
+      PORT: 8080,
     });
   });
 
-  it('coerces PORT to a number', () => {
-    expect(envSchema.parse({ PORT: '8080' }).PORT).toBe(8080);
+  it.each(['NODE_ENV', 'PORT'])('fails when %s is missing', (key) => {
+    const env: Record<string, string> = { NODE_ENV: 'test', PORT: '8080' };
+    delete env[key];
+    expect(() => envSchema.parse(env)).toThrow();
   });
 
   it('rejects an invalid PORT', () => {
-    expect(() => envSchema.parse({ PORT: 'abc' })).toThrow();
+    expect(() => envSchema.parse({ NODE_ENV: 'test', PORT: 'abc' })).toThrow();
   });
 });
