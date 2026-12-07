@@ -1,9 +1,17 @@
 name: CI
 
+# Kept inside the GitHub Free quota (2,000 Linux minutes/month for private repos;
+# public repos are free). Each job is billed rounded up to the minute, so:
+# - run only for PRs into develop and pushes to develop, never for drafts;
+# - a newer push cancels the older run on the same branch/PR;
+# - short timeouts stop a hung job from burning minutes;
+# - `nx affected` only runs what changed.
 on:
   pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [develop]
 
 permissions:
   contents: read
@@ -17,8 +25,9 @@ env:
 
 jobs:
   main:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,9 +42,29 @@ jobs:
 
       - run: yarn install --immutable
 
-      # Sets NX_BASE / NX_HEAD so `nx affected` compares against the last green main.
+      # Sets NX_BASE / NX_HEAD so `nx affected` compares against the last green develop.
       - uses: nrwl/nx-set-shas@v5
+        with:
+          main-branch-name: develop
 
       - run: yarn format:check
 
       - run: yarn nx affected -t lint test build test:e2e
+
+  # Fast-forwards main to the develop commit that just passed CI. One API call,
+  # no checkout. `force=false` and the `main` ruleset only accept a fast-forward
+  # to a commit with a green `main` check, so main never gets untested code.
+  promote:
+    needs: main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: Fast-forward main to develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api -X PATCH "repos/${{ github.repository }}/git/refs/heads/main"
+          -f sha="${{ github.sha }}" -F force=false
