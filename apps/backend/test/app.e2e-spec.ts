@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
@@ -28,6 +29,11 @@ describe('AppController (e2e)', () => {
       .get('/health')
       .expect(200)
       .expect({ status: 'ok' });
+  });
+
+  it('connects to MySQL', async () => {
+    const rows = await app.get(DataSource).query('SELECT 1 AS ok');
+    expect(Number(rows[0].ok)).toBe(1);
   });
 
   afterEach(async () => {
