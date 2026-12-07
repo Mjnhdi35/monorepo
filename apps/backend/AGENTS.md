@@ -29,6 +29,15 @@ Nest's packages are ESM only, and this project is ESM too: relative imports end 
 
 In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default) read through `ConfigService`; `src/config/env.schema.ts` validates the env at startup, and `GET /health` (`src/health/`) is the liveness probe, `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them.
 
+## Database
+
+TypeORM on MySQL (`src/database/`). `synchronize` stays off: every schema change is a migration in `src/database/migrations/`.
+
+- Entities are `*.entity.ts`, registered with `TypeOrmModule.forFeature()` in their feature module.
+- The CLI runs through `tsx`, which emits no decorator metadata: give every column an explicit type (`@Column({ type: 'varchar' })`) and wrap relation property types in `Relation<T>`.
+- `yarn workspace @monorepo/backend migration:generate src/database/migrations/<Name>` (diff of entities vs database), then read the SQL. `migration:create` makes an empty one; `migration:run`, `migration:revert`, `migration:show` apply and inspect.
+- e2e tests need MySQL running.
+
 ## Commands (run from the repo root, through Nx)
 
 This project is the Nx project `backend` in a Yarn 4 workspace; don't use `npm` here.
