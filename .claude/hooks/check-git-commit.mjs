@@ -4,7 +4,19 @@
 import { execFileSync } from 'node:child_process';
 import { isAbsolute, resolve } from 'node:path';
 
-const TYPES = ['feat', 'fix', 'chore', 'refactor', 'docs', 'test', 'perf', 'build', 'ci', 'style', 'revert'];
+const TYPES = [
+  'feat',
+  'fix',
+  'chore',
+  'refactor',
+  'docs',
+  'test',
+  'perf',
+  'build',
+  'ci',
+  'style',
+  'revert',
+];
 const BRANCH_RE = new RegExp(`^(${TYPES.join('|')})/[a-z0-9]+(-[a-z0-9]+)*$`);
 
 let raw = '';
@@ -23,9 +35,19 @@ if (!/\bgit\b[^;&|\n]*\bcommit\b/.test(command)) process.exit(0);
 // Resolve where the commit actually runs: `git -C <dir> commit` or the last
 // `cd <dir>` / `Set-Location <dir>` in the command; otherwise the session cwd.
 const unquote = (s) => s.replace(/^["']|["']$/g, '');
-const gitC = command.match(/\bgit\s+-C\s+("[^"]+"|'[^']+'|\S+)[^;&|\n]*\bcommit\b/);
-const cds = [...command.matchAll(/(?:^|[;&|]\s*)(?:cd|Set-Location)\s+("[^"]+"|'[^']+'|[^\s;&|]+)/g)];
-const target = gitC ? unquote(gitC[1]) : cds.length ? unquote(cds.at(-1)[1]) : null;
+const gitC = command.match(
+  /\bgit\s+-C\s+("[^"]+"|'[^']+'|\S+)[^;&|\n]*\bcommit\b/,
+);
+const cds = [
+  ...command.matchAll(
+    /(?:^|[;&|]\s*)(?:cd|Set-Location)\s+("[^"]+"|'[^']+'|[^\s;&|]+)/g,
+  ),
+];
+const target = gitC
+  ? unquote(gitC[1])
+  : cds.length
+    ? unquote(cds.at(-1)[1])
+    : null;
 const baseCwd = input.cwd || process.cwd();
 let cwd = baseCwd;
 if (target) {

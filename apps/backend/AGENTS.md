@@ -27,7 +27,7 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them.
+In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default) read through `ConfigService`; `src/config/env.schema.ts` validates the env at startup, and `GET /health` (`src/health/`) is the liveness probe, `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them.
 
 ## Commands (run from the repo root, through Nx)
 
@@ -37,6 +37,7 @@ This project is the Nx project `backend` in a Yarn 4 workspace; don't use `npm` 
 - Unit tests: `yarn nx test backend` · e2e: `yarn nx run backend:test:e2e`
 - Build: `yarn nx build backend` (output in `dist/`, never edit or read it)
 - Dev server: `yarn nx run backend:start:dev`
+- Local MySQL (LTS, `compose.yaml`, reads `.env`): `yarn nx run backend:db:up` / `backend:db:down`. Every env var is required; copy `.env.example` to `.env`.
 - One spec file only: `cd apps/backend && yarn vitest run src/app.controller.spec.ts`
 
 `tsconfig.json` extends `@monorepo/typescript-config/nestjs.json`; change shared compiler options there, not here.

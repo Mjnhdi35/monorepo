@@ -1,0 +1,30 @@
+# Local infrastructure for the backend. Reads apps/backend/.env (copy .env.example).
+#   yarn nx run backend:db:up   /   yarn nx run backend:db:down
+name: monorepo-backend
+
+services:
+  mysql:
+    image: mysql:9.7 # current MySQL LTS line
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?set DB_NAME in apps/backend/.env}
+      MYSQL_USER: ${DB_USER:?set DB_USER in apps/backend/.env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in apps/backend/.env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in apps/backend/.env}
+    ports:
+      - '127.0.0.1:${DB_PORT:?set DB_PORT in apps/backend/.env}:3306'
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mysql-data:

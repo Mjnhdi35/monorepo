@@ -22,10 +22,11 @@ Run everything from the repo root through Nx, scoped to what you changed:
 
 ## Definition of done
 
-- A change is done when `yarn nx affected -t lint test build` passes. Quote the command and its summary
+- A change is done when `yarn format:check` and `yarn nx affected -t lint test build` pass. Quote the command and its summary
   output as evidence; don't just say "tests pass".
 - Behaviour changes come with a focused test. For a bug, write a failing test that reproduces it first, then fix it.
-- `.env*` files are secret and unreadable (denied in settings). Document new variables in `.env.example` instead.
+- Prettier (root `.prettierrc`) formats files after every Edit/Write via a hook; run `yarn format` for other changes.
+- `.env*` files are secret and unreadable (denied in settings). New variables go in the app's Zod schema (`apps/backend/src/config/env.schema.ts`) and its `.env.example`; read config via `ConfigService`, not `process.env`.
 
 ## Token hygiene
 
