@@ -27,6 +27,9 @@ Run everything from the repo root through Nx, scoped to what you changed:
 - Behaviour changes come with a focused test. For a bug, write a failing test that reproduces it first, then fix it.
 - Prettier (root `.prettierrc`) formats files after every Edit/Write via a hook; run `yarn format` for other changes.
 - `.env*` files are secret and unreadable (denied in settings). New variables go in the app's Zod schema (`apps/backend/src/config/env.schema.ts`) and its `.env.example`; read config via `ConfigService`, not `process.env`.
+- `.env.example` holds no secrets but is caught by the Read deny: the user allows creating and editing it with Bash
+  (`cat`, heredoc, `sed`), and creating `.env` from it with `cp .env.example .env`. Never print, `cat` or `grep` a real `.env`;
+  to change one, use `sed -i` on a specific key without echoing values.
 
 ## Token hygiene
 
@@ -49,6 +52,13 @@ Run everything from the repo root through Nx, scoped to what you changed:
 
 These rules apply to every agent and session. A hook (`.claude/hooks/check-git-commit.mjs`)
 blocks `git commit` on a branch that breaks them.
+
+### Consent
+
+- Never run `git commit`, `git push`, `git merge`, `git rebase` or create/edit/merge/close a PR
+  unless the user asked for that action in this conversation. Finish the change, show the diff summary
+  and checks, then stop and ask. Approval covers only the action named ("commit" is not "push" or "open a PR").
+  `.claude/settings.json` makes these commands ask for permission as a backstop.
 
 ### Branches
 
