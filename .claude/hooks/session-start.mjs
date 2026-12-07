@@ -21,7 +21,11 @@ try {
 const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
 const git = (...args) => {
   try {
-    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
   } catch {
     return null;
   }
@@ -33,9 +37,12 @@ if (!top) process.exit(0);
 const branch = git('branch', '--show-current') || '(detached HEAD)';
 const gitDir = git('rev-parse', '--absolute-git-dir');
 const commonDir = git('rev-parse', '--git-common-dir');
-const isWorktree = gitDir && commonDir && resolve(cwd, commonDir) !== resolve(gitDir);
+const isWorktree =
+  gitDir && commonDir && resolve(cwd, commonDir) !== resolve(gitDir);
 
-const lines = [`Repo status: ${isWorktree ? 'worktree' : 'main checkout'} at ${top}, branch ${branch}.`];
+const lines = [
+  `Repo status: ${isWorktree ? 'worktree' : 'main checkout'} at ${top}, branch ${branch}.`,
+];
 const warn = (s) => lines.push(`WARNING: ${s}`);
 
 const count = (range) => {
@@ -43,7 +50,8 @@ const count = (range) => {
   return n === null ? null : Number(n);
 };
 
-const hasMain = git('rev-parse', '--verify', '--quiet', 'refs/heads/main') !== null;
+const hasMain =
+  git('rev-parse', '--verify', '--quiet', 'refs/heads/main') !== null;
 if (hasMain && branch !== 'main') {
   const behind = count('HEAD..main');
   if (behind > 0) {
@@ -55,15 +63,22 @@ if (hasMain && branch !== 'main') {
     );
   }
 }
-if (hasMain && git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main') !== null) {
+if (
+  hasMain &&
+  git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main') !== null
+) {
   const unpushed = count('origin/main..main');
   if (unpushed > 0) {
-    warn(`local main is ${unpushed} commit(s) ahead of origin/main; new worktrees start from origin/main, so they will be stale until main is pushed.`);
+    warn(
+      `local main is ${unpushed} commit(s) ahead of origin/main; new worktrees start from origin/main, so they will be stale until main is pushed.`,
+    );
   }
 }
 
 if (!existsSync(join(top, 'node_modules'))) {
-  warn('node_modules is missing in this checkout. Run `yarn install` (about 1 minute) before any nx/eslint/tsc/vitest command.');
+  warn(
+    'node_modules is missing in this checkout. Run `yarn install` (about 1 minute) before any nx/eslint/tsc/vitest command.',
+  );
 }
 
 process.stdout.write(lines.join('\n') + '\n');

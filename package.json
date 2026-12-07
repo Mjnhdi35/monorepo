@@ -8,7 +8,9 @@
     "test": "nx run-many -t test",
     "test:e2e": "nx run-many -t test:e2e",
     "lint": "nx run-many -t lint",
-    "graph": "nx graph"
+    "graph": "nx graph",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@monorepo/eslint-config": "workspace:*",
@@ -17,6 +19,7 @@
     "@nx/workspace": "24.1.1",
     "eslint": "^10.0.0",
     "nx": "24.1.1",
+    "prettier": "^3.4.2",
     "typescript": "~6.0.3"
   },
   "workspaces": [

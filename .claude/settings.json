@@ -10,9 +10,7 @@
     "FORCE_COLOR": "0"
   },
   "permissions": {
-    "ask": [
-      "Bash(git push *)"
-    ],
+    "ask": ["Bash(git push *)"],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
@@ -46,6 +44,17 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-git-commit.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.mjs\""
           }
         ]
       }

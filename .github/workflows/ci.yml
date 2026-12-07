@@ -36,4 +36,6 @@ jobs:
       # Sets NX_BASE / NX_HEAD so `nx affected` compares against the last green main.
       - uses: nrwl/nx-set-shas@v5
 
+      - run: yarn format:check
+
       - run: yarn nx affected -t lint test build test:e2e
