@@ -4,7 +4,41 @@
     "pr": "",
     "sessionUrl": false
   },
+  "env": {
+    "NX_TUI": "false",
+    "NX_NO_CLOUD": "true",
+    "FORCE_COLOR": "0"
+  },
+  "permissions": {
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/secrets/**)",
+      "Read(./**/dist/**)",
+      "Read(./.nx/**)",
+      "Read(./**/coverage/**)",
+      "Read(./**/*.tsbuildinfo)",
+      "Read(./yarn.lock)",
+      "Read(./.yarn/**)",
+      "Read(./.claude/worktrees/**)"
+    ]
+  },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\""
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash|PowerShell",
